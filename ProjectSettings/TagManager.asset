@@ -3,7 +3,12 @@
 --- !u!78 &1
 TagManager:
   serializedVersion: 3
-  tags: []
+  tags:
+  - Tim from Tim's Tastings
+  - Graber
+  - Vorsteg
+  - The Ghost of Prince Frederick
+  - Glass
   layers:
   - Default
   - TransparentFX

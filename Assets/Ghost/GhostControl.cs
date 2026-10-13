@@ -5,11 +5,12 @@ using System.Collections.Generic;
 
 public class GhostControl : MonoBehaviour
 {
-    public enum GhostState { Wander, Chase, Flee }
+    public enum GhostState { Wander, Chase, Flee, Stalking }
     
     [Header("State & Target")]
     public GhostState currentState = GhostState.Wander;
-    public Transform player; // Assign your player here in the Inspector
+    public Transform player; 
+    public Camera playerCamera; // Assign the player's camera in the Inspector
 
     [Header("Speeds")]
     public float wanderSpeed = 3.5f;
@@ -22,8 +23,14 @@ public class GhostControl : MonoBehaviour
 
     [Header("Flee Settings")]
     public float fleeDistance = 15f; 
-    public float fleeUpdateInterval = 0.5f; // How often to recalculate the escape route
+    public float fleeUpdateInterval = 0.5f; 
     private float fleeTimer = 0f;
+
+    [Header("Stalking Settings")]
+    public float stalkRadius = 20f;
+    public float teleportCooldown = 2f;
+    private bool wasSeen = false;
+    private float teleportTimer = 0f;
 
     private Animator anim;
     private NavMeshAgent nav;
@@ -39,6 +46,9 @@ public class GhostControl : MonoBehaviour
     {
         anim = GetComponent<Animator>();
         nav = GetComponent<NavMeshAgent>();
+        
+        if (playerCamera == null) playerCamera = Camera.main;
+
         timer = roamingTimerMax;
         currentRoamTime = roamingTimerMin;
         transform.Find("Body").localEulerAngles = Vector3.zero;
@@ -58,21 +68,21 @@ public class GhostControl : MonoBehaviour
  
     void Update ()
     {
-        // Handle Animator variables
         Vector3 s = transform.InverseTransformDirection(nav.velocity).normalized;
         float turn = s.x;
         anim.SetFloat("Speed", nav.velocity.magnitude);
         anim.SetFloat("Turn", turn * 2);
 
-        // State Machine
         switch (currentState)
         {
             case GhostState.Wander:
+                nav.isStopped = false;
                 nav.speed = wanderSpeed;
                 HandleWander();
                 break;
 
             case GhostState.Chase:
+                nav.isStopped = false;
                 nav.speed = runSpeed;
                 if (player != null)
                 {
@@ -81,12 +91,111 @@ public class GhostControl : MonoBehaviour
                 break;
 
             case GhostState.Flee:
+                nav.isStopped = false;
                 nav.speed = runSpeed;
                 if (player != null)
                 {
                     HandleFlee();
                 }
                 break;
+
+            case GhostState.Stalking:
+                HandleStalking();
+                break;
+        }
+    }
+
+    private void HandleStalking()
+    {
+        // Stop moving but keep facing the player
+        nav.isStopped = true;
+        Vector3 lookPos = player.position;
+        lookPos.y = transform.position.y; // Keep rotation level
+        transform.LookAt(lookPos);
+
+        teleportTimer += Time.deltaTime;
+        bool isVisible = IsVisibleToCamera();
+
+        if (isVisible)
+        {
+            wasSeen = true; // The player has spotted the ghost
+        }
+        else if (wasSeen && teleportTimer >= teleportCooldown)
+        {
+            // The player looked away. Teleport!
+            TeleportToNewStalkingPosition();
+            wasSeen = false;
+            teleportTimer = 0f;
+        }
+    }
+
+    private bool IsVisibleToCamera()
+    {
+        if (playerCamera == null) return false;
+
+        Vector3 checkPoint = transform.position + Vector3.up * 1f;
+        Vector3 viewPos = playerCamera.WorldToViewportPoint(checkPoint);
+
+        if (viewPos.z > 0 && viewPos.x > -0.1f && viewPos.x < 1.1f && viewPos.y > -0.1f && viewPos.y < 1.1f)
+        {
+            float distance = Vector3.Distance(playerCamera.transform.position, checkPoint);
+            Vector3 dirToGhost = checkPoint - playerCamera.transform.position;
+            RaycastHit[] hits = Physics.RaycastAll(playerCamera.transform.position, dirToGhost.normalized, distance);
+            
+            foreach (RaycastHit hit in hits)
+            {
+                // Ignore player, ghost, camera, and anything tagged "Glass"
+                if (hit.transform != player && hit.transform != transform && !hit.transform.IsChildOf(transform) && hit.transform != playerCamera.transform && !hit.collider.CompareTag("Glass"))
+                {
+                    return false; // A solid wall is blocking the view
+                }
+            }
+            return true; // The player can see the ghost (even through glass)
+        }
+        return false;
+    }
+
+    private void TeleportToNewStalkingPosition()
+    {
+        int maxAttempts = 30; 
+
+        for (int i = 0; i < maxAttempts; i++)
+        {
+            Vector2 randomCircle = Random.insideUnitCircle.normalized * stalkRadius;
+            Vector3 targetPos = player.position + new Vector3(randomCircle.x, 0, randomCircle.y);
+
+            NavMeshHit navHit;
+            if (NavMesh.SamplePosition(targetPos, out navHit, 4f, -1))
+            {
+                Vector3 checkPoint = navHit.position + Vector3.up * 1f; 
+                float distance = Vector3.Distance(playerCamera.transform.position, checkPoint);
+                Vector3 dirToPlayer = playerCamera.transform.position - checkPoint;
+
+                Vector3 viewPos = playerCamera.WorldToViewportPoint(checkPoint);
+                bool inCameraView = (viewPos.z > 0 && viewPos.x > -0.1f && viewPos.x < 1.1f && viewPos.y > -0.1f && viewPos.y < 1.1f);
+
+                if (!inCameraView)
+                {
+                    RaycastHit[] hits = Physics.RaycastAll(checkPoint, dirToPlayer.normalized, distance);
+                    bool hitWall = false;
+                    
+                    foreach (RaycastHit rHit in hits)
+                    {
+                        // Ignore player, ghost, camera, and anything tagged "Glass"
+                        if (rHit.transform != player && rHit.transform != transform && !rHit.transform.IsChildOf(transform) && rHit.transform != playerCamera.transform && !rHit.collider.CompareTag("Glass"))
+                        {
+                            hitWall = true; // The new spot is behind a solid wall
+                            break;
+                        }
+                    }
+
+                    if (!hitWall)
+                    {
+                        nav.Warp(navHit.position);
+                        return; 
+                    }
+                }
+            }
         }
     }
 
@@ -95,15 +204,7 @@ public class GhostControl : MonoBehaviour
         timer += Time.deltaTime;
         if (timer >= currentRoamTime) 
         {
-            Vector3 newPos;
-            if (destination == null)
-            {
-                newPos = GetNewDestination(transform.position, roamingRadius, -1);
-            }
-            else
-            {
-                newPos = destination.position;
-            }
+            Vector3 newPos = (destination == null) ? GetNewDestination(transform.position, roamingRadius, -1) : destination.position;
             nav.SetDestination(newPos);
             currentRoamTime = Random.Range(roamingTimerMin, roamingTimerMax);
             timer = 0;
@@ -113,21 +214,14 @@ public class GhostControl : MonoBehaviour
     private void HandleFlee()
     {
         fleeTimer += Time.deltaTime;
-        
-        // Only calculate a new path every 0.5 seconds so the agent has time to move
         if (fleeTimer >= fleeUpdateInterval)
         {
             fleeTimer = 0f;
-            
-            // Get direction away from player and flatten the Y axis 
             Vector3 dirToPlayer = transform.position - player.position;
             dirToPlayer.y = 0; 
 
             Vector3 newPos = transform.position + dirToPlayer.normalized * fleeDistance;
-
             NavMeshHit hit;
-            // Increased the sample radius to the fleeDistance. If the exact point is off the map, 
-            // this ensures it will find the closest valid edge rather than failing entirely.
             if (NavMesh.SamplePosition(newPos, out hit, fleeDistance, -1))
             {
                 nav.SetDestination(hit.position);
@@ -165,10 +259,8 @@ public class GhostControl : MonoBehaviour
     {
         float timeLeft = Vector3.Distance(data.offMeshLink.startTransform.position, data.offMeshLink.endTransform.position) * (1 / nav.speed) + 1;
         float passTime = timeLeft;
-
         Vector3 startPos = transform.position;
         Vector3 endPos = data.endPos + nav.baseOffset * Vector3.up;
-
         Vector3 lookPos = endPos - startPos;
         lookPos.y = 0;
 

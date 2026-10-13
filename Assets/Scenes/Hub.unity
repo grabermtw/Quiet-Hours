@@ -37336,7 +37336,7 @@ GameObject:
   - component: {fileID: 271578938}
   m_Layer: 0
   m_Name: Collider (2)
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -50450,7 +50450,7 @@ GameObject:
   - component: {fileID: 368765442}
   m_Layer: 0
   m_Name: SocialLoungeHallWindow (3)
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4294967295
@@ -58378,7 +58378,7 @@ GameObject:
   - component: {fileID: 425367885}
   m_Layer: 0
   m_Name: SocialLoungeHallWindow (9)
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4294967295
@@ -95742,7 +95742,7 @@ GameObject:
   - component: {fileID: 698638762}
   m_Layer: 0
   m_Name: WindowPane (15)
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4294967295
@@ -104737,7 +104737,7 @@ GameObject:
   - component: {fileID: 763167853}
   m_Layer: 0
   m_Name: WindowPane (16)
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4294967295
@@ -120079,7 +120079,7 @@ GameObject:
   - component: {fileID: 895994550}
   m_Layer: 0
   m_Name: Colliders
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -120465,7 +120465,7 @@ GameObject:
   - component: {fileID: 901053433}
   m_Layer: 0
   m_Name: SocialLoungeHallWindow (8)
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4294967295
@@ -126117,7 +126117,7 @@ GameObject:
   - component: {fileID: 946196054}
   m_Layer: 0
   m_Name: Collider (2)
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -134976,7 +134976,7 @@ GameObject:
   - component: {fileID: 1030138864}
   m_Layer: 0
   m_Name: SocialLoungeHallWindow (5)
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4294967295
@@ -148163,7 +148163,7 @@ GameObject:
   - component: {fileID: 1104499576}
   m_Layer: 0
   m_Name: Collider (1)
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -155029,7 +155029,7 @@ GameObject:
   - component: {fileID: 1157501871}
   m_Layer: 0
   m_Name: Collider (4)
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -155548,7 +155548,7 @@ GameObject:
   - component: {fileID: 1164852306}
   m_Layer: 0
   m_Name: Collider
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -158383,7 +158383,7 @@ GameObject:
   - component: {fileID: 1185248216}
   m_Layer: 0
   m_Name: Collider (6)
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -159311,7 +159311,7 @@ GameObject:
   - component: {fileID: 1194079825}
   m_Layer: 0
   m_Name: Collider
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -163049,7 +163049,7 @@ GameObject:
   - component: {fileID: 1220102252}
   m_Layer: 0
   m_Name: SocialLoungeHallWindow (2)
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4294967295
@@ -166995,7 +166995,7 @@ GameObject:
   - component: {fileID: 1248742213}
   m_Layer: 0
   m_Name: SocialLoungeHallWindow
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4294967295
@@ -167370,7 +167370,7 @@ GameObject:
   - component: {fileID: 1254766629}
   m_Layer: 0
   m_Name: Collider (3)
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -168941,7 +168941,7 @@ GameObject:
   - component: {fileID: 1268108204}
   m_Layer: 0
   m_Name: Collider (1)
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -169212,7 +169212,7 @@ GameObject:
   - component: {fileID: 1269878322}
   m_Layer: 0
   m_Name: SocialLoungeHallWindow (13)
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4294967295
@@ -174711,8 +174711,12 @@ PrefabInstance:
       objectReference: {fileID: 1375953471}
     - target: {fileID: 535789667783645559, guid: 74257b68298668243807cf9a04378d28, type: 3}
       propertyPath: currentState
-      value: 1
+      value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 535789667783645559, guid: 74257b68298668243807cf9a04378d28, type: 3}
+      propertyPath: playerCamera
+      value: 
+      objectReference: {fileID: 1122648186}
     - target: {fileID: 3141081512175444704, guid: 74257b68298668243807cf9a04378d28, type: 3}
       propertyPath: m_LocalPosition.x
       value: 18.004505
@@ -202393,7 +202397,7 @@ GameObject:
   - component: {fileID: 1497196947}
   m_Layer: 0
   m_Name: Collider
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -204291,7 +204295,7 @@ GameObject:
   - component: {fileID: 1512217060}
   m_Layer: 0
   m_Name: SocialLoungeHallWindow (14)
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4294967295
@@ -207066,7 +207070,7 @@ GameObject:
   - component: {fileID: 1533108188}
   m_Layer: 0
   m_Name: SocialLoungeHallWindow (4)
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4294967295
@@ -209728,7 +209732,7 @@ GameObject:
   - component: {fileID: 1554713248}
   m_Layer: 0
   m_Name: WindowPane (18)
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4294967295
@@ -209817,7 +209821,7 @@ GameObject:
   - component: {fileID: 1555076664}
   m_Layer: 0
   m_Name: Collider
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -219987,7 +219991,7 @@ GameObject:
   - component: {fileID: 1636759501}
   m_Layer: 0
   m_Name: SocialLoungeHallWindow (1)
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4294967295
@@ -228890,7 +228894,7 @@ GameObject:
   - component: {fileID: 1720638207}
   m_Layer: 0
   m_Name: SocialLoungeHallWindow (7)
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4294967295
@@ -235691,7 +235695,7 @@ GameObject:
   - component: {fileID: 1778862067}
   m_Layer: 0
   m_Name: WindowPane (17)
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4294967295
@@ -250664,7 +250668,7 @@ GameObject:
   - component: {fileID: 1876335447}
   m_Layer: 0
   m_Name: Collider (1)
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -254435,7 +254439,7 @@ GameObject:
   - component: {fileID: 1901725318}
   m_Layer: 0
   m_Name: Collider (5)
-  m_TagString: Untagged
+  m_TagString: Glass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -291633,6 +291637,10 @@ PrefabInstance:
     - target: {fileID: 8275082971717025371, guid: 12a327db8e12bdc43a80674f3f7159e8, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9015008809842544325, guid: 12a327db8e12bdc43a80674f3f7159e8, type: 3}
+      propertyPath: m_TagString
+      value: Glass
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
