@@ -5,12 +5,13 @@ using System.Collections.Generic;
 
 public class GhostControl : MonoBehaviour
 {
-    public enum GhostState { Wander, Chase, Flee, Stalking }
+    public enum GhostState { Wander, Chase, Flee, Stalking, Waiting, Erratic }
+    public enum ErraticPhase { Stalking, Chasing, Fleeing }
     
     [Header("State & Target")]
     public GhostState currentState = GhostState.Wander;
     public Transform player; 
-    public Camera playerCamera; // Assign the player's camera in the Inspector
+    public Camera playerCamera; 
 
     [Header("Speeds")]
     public float wanderSpeed = 3.5f;
@@ -22,7 +23,7 @@ public class GhostControl : MonoBehaviour
     public float roamingTimerMin = 3f;
 
     [Header("Flee Settings")]
-    public float fleeDistance = 15f; 
+    public float fleeDistance = 25f; 
     public float fleeUpdateInterval = 0.5f; 
     private float fleeTimer = 0f;
 
@@ -32,15 +33,34 @@ public class GhostControl : MonoBehaviour
     private bool wasSeen = false;
     private float teleportTimer = 0f;
 
+    [Header("Erratic Settings")]
+    public float erraticStalkMinTime = 10f;
+    public float erraticStalkMaxTime = 30f;
+    public float erraticCatchRadius = 3f;
+    public float erraticCatchTime = 1.5f; // Must stay near player this long to trigger flee
+    public float erraticFleeTime = 5f; // How long it runs away before stalking again
+
     private Animator anim;
     private NavMeshAgent nav;
     private float timer;
     private float currentRoamTime;
 
     // DEBUG and Temp
-    public Transform destination; 
+    private Transform destination; 
     public bool startInRandomPosition = true;
     public float randomPositionStartingRadius = 120;
+    [Header("Sound Settings")]
+    public AudioClip[] scareSounds;
+    public float randomSoundMinInterval = 15f;
+    public float randomSoundMaxInterval = 40f;
+
+    private Coroutine pendingStateChangeCoroutine;
+    private ErraticPhase currentErraticPhase = ErraticPhase.Stalking;
+    private float erraticPhaseTimer = 0f;
+    private float erraticCatchTimer = 0f;
+    private float nextErraticPhaseTime = 0f;
+    private float randomSoundTimer = 0f;
+    private float nextRandomSoundTime = 0f;
     
     private void OnEnable()
     {
@@ -63,6 +83,67 @@ public class GhostControl : MonoBehaviour
         {
             Vector3 initPos = GetNewDestination(transform.position, randomPositionStartingRadius, -1);
             transform.position = initPos;
+        }
+    }
+
+    // requiredTime defaults to 0 (instant). requireVisible defaults to true (must be looked at).
+    public void ChangeGhostState(GhostState newState, float requiredTime = 0f, bool playSound = false, bool requireVisible = true)
+    {
+        // Cancel any pending state changes if a new one is requested
+        if (pendingStateChangeCoroutine != null)
+        {
+            StopCoroutine(pendingStateChangeCoroutine);
+            pendingStateChangeCoroutine = null;
+        }
+
+        if (requiredTime > 0f)
+        {
+            pendingStateChangeCoroutine = StartCoroutine(WaitUntilObservationCondition(newState, requiredTime, playSound, requireVisible));
+        }
+        else
+        {
+            SetNewState(newState);
+        }
+    }
+
+    private IEnumerator WaitUntilObservationCondition(GhostState newState, float requiredTime, bool playSound, bool requireVisible)
+    {
+        float timeConditionMet = 0f;
+
+        while (timeConditionMet < requiredTime)
+        {
+            // If visibility matches the required state (either seen or unseen), accumulate time
+            if (IsVisibleToCamera() == requireVisible)
+            {
+                timeConditionMet += Time.deltaTime;
+            }
+            else
+            {
+                // Reset timer if the condition is broken (strict uninterrupted requirement)
+                timeConditionMet = 0f; 
+            }
+            
+            yield return null;
+        }
+
+        string visibilityText = requireVisible ? "observation" : "NOT being observed";
+        Debug.Log($"Changing ghost state to {newState} after {requiredTime} seconds of {visibilityText}.");
+        
+        SetNewState(newState); // Replace currentState = newState with this helper
+        
+        pendingStateChangeCoroutine = null;
+        if (playSound) PlayScareSound();
+    }
+
+    // Helper method to safely assign states and initialize the Erratic mode
+    private void SetNewState(GhostState newState)
+    {
+        currentState = newState;
+        if (currentState == GhostState.Erratic)
+        {
+            SwitchErraticPhase(ErraticPhase.Stalking);
+            randomSoundTimer = 0f;
+            nextRandomSoundTime = Random.Range(randomSoundMinInterval, randomSoundMaxInterval);
         }
     }
  
@@ -102,15 +183,27 @@ public class GhostControl : MonoBehaviour
             case GhostState.Stalking:
                 HandleStalking();
                 break;
+                
+            case GhostState.Waiting:
+                nav.isStopped = true; // Stop movement
+                if (player != null)
+                {
+                    Vector3 lookPos = player.position;
+                    lookPos.y = transform.position.y; // Keep rotation level with the floor
+                    transform.LookAt(lookPos);
+                }
+                break;
+            case GhostState.Erratic:
+                HandleErratic();
+                break;
         }
     }
 
     private void HandleStalking()
     {
-        // Stop moving but keep facing the player
         nav.isStopped = true;
         Vector3 lookPos = player.position;
-        lookPos.y = transform.position.y; // Keep rotation level
+        lookPos.y = transform.position.y; 
         transform.LookAt(lookPos);
 
         teleportTimer += Time.deltaTime;
@@ -118,7 +211,7 @@ public class GhostControl : MonoBehaviour
 
         if (isVisible)
         {
-            wasSeen = true; // The player has spotted the ghost
+            wasSeen = true; 
         }
         else if (wasSeen && teleportTimer >= teleportCooldown)
         {
@@ -140,17 +233,24 @@ public class GhostControl : MonoBehaviour
         {
             float distance = Vector3.Distance(playerCamera.transform.position, checkPoint);
             Vector3 dirToGhost = checkPoint - playerCamera.transform.position;
-            RaycastHit[] hits = Physics.RaycastAll(playerCamera.transform.position, dirToGhost.normalized, distance);
+            
+            // Added QueryTriggerInteraction.Ignore to pass through invisible triggers
+            RaycastHit[] hits = Physics.RaycastAll(playerCamera.transform.position, dirToGhost.normalized, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             
             foreach (RaycastHit hit in hits)
             {
-                // Ignore player, ghost, camera, and anything tagged "Glass"
-                if (hit.transform != player && hit.transform != transform && !hit.transform.IsChildOf(transform) && hit.transform != playerCamera.transform && !hit.collider.CompareTag("Glass"))
+                // Grouped the checks to account for child objects on the player/camera
+                bool isPlayer = hit.transform == player || hit.transform.IsChildOf(player);
+                bool isGhost = hit.transform == transform || hit.transform.IsChildOf(transform);
+                bool isCamera = hit.transform == playerCamera.transform || hit.transform.IsChildOf(playerCamera.transform);
+                bool isGlass = hit.collider.CompareTag("Glass");
+
+                if (!isPlayer && !isGhost && !isCamera && !isGlass)
                 {
-                    return false; // A solid wall is blocking the view
+                    return false; 
                 }
             }
-            return true; // The player can see the ghost (even through glass)
+            return true; 
         }
         return false;
     }
@@ -181,10 +281,9 @@ public class GhostControl : MonoBehaviour
                     
                     foreach (RaycastHit rHit in hits)
                     {
-                        // Ignore player, ghost, camera, and anything tagged "Glass"
                         if (rHit.transform != player && rHit.transform != transform && !rHit.transform.IsChildOf(transform) && rHit.transform != playerCamera.transform && !rHit.collider.CompareTag("Glass"))
                         {
-                            hitWall = true; // The new spot is behind a solid wall
+                            hitWall = true; 
                             break;
                         }
                     }
@@ -280,5 +379,93 @@ public class GhostControl : MonoBehaviour
         NavMeshHit navHit;
         NavMesh.SamplePosition(newDirection, out navHit, radius, layermask);
         return navHit.position;
+    }
+
+    private void HandleErratic()
+    {
+        // 1. Handle background random sounds
+        randomSoundTimer += Time.deltaTime;
+        if (randomSoundTimer >= nextRandomSoundTime)
+        {
+            PlayScareSound();
+            randomSoundTimer = 0f;
+            nextRandomSoundTime = Random.Range(randomSoundMinInterval, randomSoundMaxInterval);
+        }
+
+        // 2. Handle sub-phases
+        switch (currentErraticPhase)
+        {
+            case ErraticPhase.Stalking:
+                HandleStalking(); 
+                
+                erraticPhaseTimer += Time.deltaTime;
+                if (erraticPhaseTimer >= nextErraticPhaseTime)
+                {
+                    SwitchErraticPhase(ErraticPhase.Chasing);
+                }
+                break;
+
+            case ErraticPhase.Chasing:
+                nav.isStopped = false;
+                nav.speed = runSpeed;
+                if (player != null) nav.SetDestination(player.position);
+                
+                // Check if caught up to player
+                if (Vector3.Distance(transform.position, player.position) <= erraticCatchRadius)
+                {
+                    erraticCatchTimer += Time.deltaTime;
+                    if (erraticCatchTimer >= erraticCatchTime)
+                    {
+                        PlayScareSound();
+                        SwitchErraticPhase(ErraticPhase.Fleeing);
+                    }
+                }
+                else
+                {
+                    // Reset if the player manages to slip away before the catch time finishes
+                    erraticCatchTimer = 0f; 
+                }
+                break;
+
+            case ErraticPhase.Fleeing:
+                nav.isStopped = false;
+                nav.speed = runSpeed;
+                HandleFlee(); 
+                
+                erraticPhaseTimer += Time.deltaTime;
+                if (erraticPhaseTimer >= erraticFleeTime) 
+                {
+                    SwitchErraticPhase(ErraticPhase.Stalking);
+                }
+                break;
+        }
+    }
+
+    private void SwitchErraticPhase(ErraticPhase newPhase)
+    {
+        currentErraticPhase = newPhase;
+        erraticPhaseTimer = 0f;
+        erraticCatchTimer = 0f;
+        
+        if (newPhase == ErraticPhase.Stalking)
+        {
+            nextErraticPhaseTime = Random.Range(erraticStalkMinTime, erraticStalkMaxTime);
+            // Reset stalker variables so it immediately evaluates a good teleport position
+            wasSeen = false; 
+            teleportTimer = 0f;
+        }
+    }
+
+    private void PlayScareSound()
+    {
+        if (scareSounds != null && scareSounds.Length > 0)
+        {
+            AudioSource.PlayClipAtPoint(scareSounds[Random.Range(0, scareSounds.Length)], transform.position);
+        }
+    }
+
+    public bool IsGhostStateChangePending()
+    {
+        return pendingStateChangeCoroutine != null;
     }
 }
