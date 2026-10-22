@@ -73,8 +73,6 @@ public class FirstPersonControl : MonoBehaviour
         // Move the Rigidbody
         rb.MovePosition(rb.position + movement * Time.fixedDeltaTime);
         
-        // Note: Your original code set linearVelocity to zero every frame, which 
-        // cancels gravity. If your player isn't falling, remove this next line:
         rb.linearVelocity = Vector3.zero; 
     }
 
