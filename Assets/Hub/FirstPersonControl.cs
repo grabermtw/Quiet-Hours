@@ -1,14 +1,14 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
+using TMPro;
 using UnityEngine.InputSystem;
 
 public class FirstPersonControl : MonoBehaviour
 {
     public float moveSpeed = 5f;
     public float lookSensitivity = 0.5f; 
-    public Text interactMessage;
+    public TextMeshProUGUI interactMessage;
 
     private Vector2 moveInput;
     private Vector2 lookInput;
@@ -80,7 +80,7 @@ public class FirstPersonControl : MonoBehaviour
 
     void OnAction()
     {
-        if(currentInteract != null)
+        if (currentInteract != null)
         {
             currentInteract.Interact();
         }
@@ -89,13 +89,13 @@ public class FirstPersonControl : MonoBehaviour
     public void SetInteract(HubInteractor interactable, string message)
     {
         currentInteract = interactable;
-        interactMessage.enabled = true;
-        interactMessage.text = message;
+        //interactMessage.enabled = true;
+        //interactMessage.text = message;
     }
 
     public void UnsetInteract()
     {
         currentInteract = null;
-        interactMessage.enabled = false;
+        //interactMessage.enabled = false;
     }
 }

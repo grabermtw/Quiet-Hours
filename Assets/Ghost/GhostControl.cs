@@ -16,6 +16,7 @@ public class GhostControl : MonoBehaviour
     [Header("Speeds")]
     public float wanderSpeed = 3.5f;
     public float runSpeed = 6.0f;
+    public float fleeSpeed = 8.0f;
 
     [Header("Wander Settings")]
     public float roamingRadius = 10;
@@ -173,7 +174,7 @@ public class GhostControl : MonoBehaviour
 
             case GhostState.Flee:
                 nav.isStopped = false;
-                nav.speed = runSpeed;
+                nav.speed = fleeSpeed;
                 if (player != null)
                 {
                     HandleFlee();
@@ -429,7 +430,7 @@ public class GhostControl : MonoBehaviour
 
             case ErraticPhase.Fleeing:
                 nav.isStopped = false;
-                nav.speed = runSpeed;
+                nav.speed = fleeSpeed;
                 HandleFlee(); 
                 
                 erraticPhaseTimer += Time.deltaTime;
@@ -467,5 +468,22 @@ public class GhostControl : MonoBehaviour
     public bool IsGhostStateChangePending()
     {
         return pendingStateChangeCoroutine != null;
+    }
+
+
+    // Teleport using a Vector3 coordinate
+    public void TeleportGhost(Vector3 targetPosition)
+    {
+        NavMeshHit hit;
+        // Sample the NavMesh to ensure the destination is valid and the ghost doesn't get stuck
+        if (NavMesh.SamplePosition(targetPosition, out hit, 5f, NavMesh.AllAreas))
+        {
+            nav.Warp(hit.position);
+        }
+        else
+        {
+            Debug.LogWarning("Teleport destination is too far from a NavMesh! Warping anyway...");
+            nav.Warp(targetPosition);
+        }
     }
 }

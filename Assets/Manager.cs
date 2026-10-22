@@ -1,16 +1,30 @@
 using UnityEngine;
+using TMPro;
 
 public class Manager : MonoBehaviour
 {
 
     int currentStage = 0;
+    public GameObject studyRoomStageTrigger;
+    public GameObject bathroomStageTrigger;
+    public GameObject missingToilet;
+    public GameObject hotSauceStageTrigger;
+    public GameObject exitBathroomTrigger;
+    public TextMeshProUGUI playerText;
+    public GameObject endOfHallGhostWaitingLocation;
+    public Door studyRoomDoor;
     private GhostControl ghostControl;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         ghostControl = FindObjectOfType<GhostControl>();
-
+        studyRoomStageTrigger.SetActive(false);
+        bathroomStageTrigger.SetActive(false);
+        missingToilet.SetActive(false);
+        hotSauceStageTrigger.SetActive(false);
+        endOfHallGhostWaitingLocation.SetActive(false);
+        exitBathroomTrigger.SetActive(false);
     }
 
     // Update is called once per frame
@@ -28,22 +42,39 @@ public class Manager : MonoBehaviour
             // right after the player passes 2235
             case 1:
                 ChangeGhostStateAfterDelay(GhostControl.GhostState.Erratic, 15f);
+                studyRoomStageTrigger.SetActive(true); // Activate the next stage trigger
+                studyRoomDoor.OpenDoor();
                 break;
             case 2:
-                // Do something for stage 2
+                StartCoroutine(DisplayTextForDuration("Toilet acquired! Better put that where it belongs.", 5f));
+                bathroomStageTrigger.SetActive(true); // Activate the next stage trigger
+                break;
+            case 3:
+                StartCoroutine(DisplayTextForDuration("Toilet installed!", 5f));
+                missingToilet.SetActive(true);
+                hotSauceStageTrigger.SetActive(true); // Activate the next stage trigger
+                break;
+            case 4:
+                StartCoroutine(DisplayTextForDuration("Hot sauce?", 5f));
+                exitBathroomTrigger.SetActive(true); // Activate the next stage trigger
+                break;
+            case 5:
+                ghostControl.ChangeGhostState(GhostControl.GhostState.Waiting, requireVisible: false);
+                ghostControl.TeleportGhost(endOfHallGhostWaitingLocation.transform.position);
+                endOfHallGhostWaitingLocation.SetActive(true);
+                ChangeGhostStateAfterDelay(GhostControl.GhostState.Chase, 5f, 5f, true, true);
                 break;
             default:
-                // Handle other stages or do nothing
                 break;
         }
     }
 
-    private void ChangeGhostStateAfterDelay(GhostControl.GhostState newState, float delay)
+    private void ChangeGhostStateAfterDelay(GhostControl.GhostState newState, float delay, float requiredTime = 0f, bool waitForPendingGhostStateChange = true, bool requireVisible = false)
     {
-        StartCoroutine(ChangeGhostStateCoroutine(newState, delay));
+        StartCoroutine(ChangeGhostStateCoroutine(newState, delay, requiredTime, waitForPendingGhostStateChange, requireVisible));
     }
 
-    private System.Collections.IEnumerator ChangeGhostStateCoroutine(GhostControl.GhostState newState, float delay, bool waitForPendingGhostStateChange = true)
+    private System.Collections.IEnumerator ChangeGhostStateCoroutine(GhostControl.GhostState newState, float delay, float requiredTime,  bool waitForPendingGhostStateChange = true, bool requireVisible = false)
     {
         yield return new WaitForSeconds(delay);
         if (waitForPendingGhostStateChange)
@@ -56,7 +87,15 @@ public class Manager : MonoBehaviour
         }
         if (ghostControl != null)
         {
-            ghostControl.ChangeGhostState(newState, 1f);
+            ghostControl.ChangeGhostState(newState, requiredTime, requireVisible);
         }
+    }
+
+    private System.Collections.IEnumerator DisplayTextForDuration(string text, float duration)
+    {
+        playerText.text = text;
+        playerText.gameObject.SetActive(true);
+        yield return new WaitForSeconds(duration);
+        playerText.gameObject.SetActive(false);
     }
 }

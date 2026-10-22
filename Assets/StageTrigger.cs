@@ -29,7 +29,7 @@ public class StageTrigger : MonoBehaviour
         if (triggerGhostStateChange)
         {
             ghostControl.ChangeGhostState(ghostStateToTrigger, 1f);
-            manager.AdvanceStage(this);
         }
+        manager.AdvanceStage(this);
     }
 }
