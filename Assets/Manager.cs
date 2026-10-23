@@ -13,6 +13,7 @@ public class Manager : MonoBehaviour
     public TextMeshProUGUI playerText;
     public GameObject endOfHallGhostWaitingLocation;
     public Door studyRoomDoor;
+    public bool debugMode = false;
     private GhostControl ghostControl;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -25,13 +26,18 @@ public class Manager : MonoBehaviour
         hotSauceStageTrigger.SetActive(false);
         endOfHallGhostWaitingLocation.SetActive(false);
         exitBathroomTrigger.SetActive(false);
+
+        // DEBUG
+        if (debugMode)
+        {
+            ghostControl.ChangeGhostState(GhostControl.GhostState.Waiting, requireVisible: false);
+            ghostControl.TeleportGhost(endOfHallGhostWaitingLocation.transform.position);
+            endOfHallGhostWaitingLocation.SetActive(true);
+            ChangeGhostStateAfterDelay(GhostControl.GhostState.Chase, 5f, 5f, true, true);
+            ghostControl.TriggerCutsceneOnCatch(true);
+        }
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
 
     public void AdvanceStage(StageTrigger stageTrigger)
     {
@@ -63,6 +69,7 @@ public class Manager : MonoBehaviour
                 ghostControl.TeleportGhost(endOfHallGhostWaitingLocation.transform.position);
                 endOfHallGhostWaitingLocation.SetActive(true);
                 ChangeGhostStateAfterDelay(GhostControl.GhostState.Chase, 5f, 5f, true, true);
+                ghostControl.TriggerCutsceneOnCatch(true);
                 break;
             default:
                 break;

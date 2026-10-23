@@ -28,6 +28,12 @@ public class GhostControl : MonoBehaviour
     public float fleeUpdateInterval = 0.5f; 
     private float fleeTimer = 0f;
 
+    [Header("Chase Settings")]
+    public float catchRadius = 2.0f;
+    public float catchTime = 1.5f; // How long the ghost must stay within the radius
+    private float catchTimer = 0f;
+    private bool triggerCutSceneOnCatch = false;
+
     [Header("Stalking Settings")]
     public float stalkRadius = 20f;
     public float teleportCooldown = 2f;
@@ -169,6 +175,39 @@ public class GhostControl : MonoBehaviour
                 if (player != null)
                 {
                     nav.SetDestination(player.position);
+
+                    // Check if the ghost is supposed to trigger the cutscene
+                    if (triggerCutSceneOnCatch)
+                    {
+                        // Check if within catch radius
+                        if (Vector3.Distance(transform.position, player.position) <= catchRadius)
+                        {
+                            catchTimer += Time.deltaTime;
+                            
+                            // Trigger only after staying in the radius for the required time
+                            if (catchTimer >= catchTime)
+                            {
+                                triggerCutSceneOnCatch = false; 
+                                catchTimer = 0f;
+
+                                // endgame
+                                CutsceneTrigger cutscene = FindFirstObjectByType<CutsceneTrigger>();
+                                if (cutscene != null)
+                                {
+                                    cutscene.ExecuteTimelineCutscene();
+                                }
+                                else
+                                {
+                                    Debug.LogError("Caught the player, but no CutsceneTrigger was found in the scene!");
+                                }
+                            }
+                        }
+                        else
+                        {
+                            // Reset the timer if the player manages to slip out of the radius
+                            catchTimer = 0f; 
+                        }
+                    }
                 }
                 break;
 
@@ -486,4 +525,10 @@ public class GhostControl : MonoBehaviour
             nav.Warp(targetPosition);
         }
     }
+
+    public void TriggerCutsceneOnCatch(bool trigger)
+    {
+        triggerCutSceneOnCatch = trigger;
+    }
+
 }
