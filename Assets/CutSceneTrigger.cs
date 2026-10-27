@@ -9,6 +9,7 @@ public class CutsceneTrigger : MonoBehaviour
     public Transform cutsceneRig;
     public PlayableDirector cutsceneDirector;
     public CinemachineCamera cutsceneCam;
+    public GameObject realWorld;
     
     [Header("Player References")]
     public Transform playerCamera; 
@@ -27,10 +28,12 @@ public class CutsceneTrigger : MonoBehaviour
     void Start()
     {
         cutsceneGhost.SetActive(false);
+        realWorld.SetActive(false);
     }
 
     public void ExecuteTimelineCutscene()
     {
+        Debug.Log("Cutscene Triggered!");
         // 1. Lock the player
         playerMovementScript.enabled = false;
         
@@ -63,9 +66,11 @@ public class CutsceneTrigger : MonoBehaviour
         // Place the ghost exactly 'fixedGhostDistance' directly in front of the rig
         Vector3 strictGhostPos = cutsceneRig.position + (cutsceneRig.forward * fixedGhostDistance);
         cutsceneGhost.transform.position = new Vector3(strictGhostPos.x, gameGhostPos.y, strictGhostPos.z);
+        realWorld.transform.position = cutsceneGhost.transform.position; // Align the real world with the cutscene ghost
         
         // Force the ghost to look perfectly back at the rig (180 degrees opposed)
         cutsceneGhost.transform.rotation = Quaternion.LookRotation(-cutsceneRig.forward);
+        realWorld.transform.rotation = cutsceneGhost.transform.rotation * Quaternion.Euler(0, -90, 0); // Align the real world with the cutscene ghost
 
         // 6. Boost camera priority and play the Timeline
         cutsceneCam.Priority = 99;
