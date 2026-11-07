@@ -23,6 +23,7 @@ public class EndingDialogue : MonoBehaviour
     {
         if (dialogueIndex >= 0 && dialogueIndex < dialogueLines.Length)
         {
+            dialogueText.gameObject.SetActive(true); // Ensure the dialogue text is active
             dialogueText.text = dialogueLines[dialogueIndex];
             dialogueIndex++;
         }

@@ -58,7 +58,7 @@ public class Manager : MonoBehaviour
             case 3:
                 StartCoroutine(DisplayTextForDuration("Toilet installed!", 5f));
                 missingToilet.SetActive(true);
-                hotSauceStageTrigger.SetActive(true); // Activate the next stage trigger
+                StartCoroutine(ActivateGameObjectAfterDelay(hotSauceStageTrigger, 2f)); // Activate the next stage trigger
                 break;
             case 4:
                 StartCoroutine(DisplayTextForDuration("Hot sauce?", 5f));
@@ -79,6 +79,12 @@ public class Manager : MonoBehaviour
     private void ChangeGhostStateAfterDelay(GhostControl.GhostState newState, float delay, float requiredTime = 0f, bool waitForPendingGhostStateChange = true, bool requireVisible = false)
     {
         StartCoroutine(ChangeGhostStateCoroutine(newState, delay, requiredTime, waitForPendingGhostStateChange, requireVisible));
+    }
+
+    private System.Collections.IEnumerator ActivateGameObjectAfterDelay(GameObject obj, float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        obj.SetActive(true);
     }
 
     private System.Collections.IEnumerator ChangeGhostStateCoroutine(GhostControl.GhostState newState, float delay, float requiredTime,  bool waitForPendingGhostStateChange = true, bool requireVisible = false)
