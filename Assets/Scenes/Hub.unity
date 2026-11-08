@@ -10610,7 +10610,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DoorTrigger
   triggerGhostStateChange: 1
   ghostStateToTrigger: 2
-  ghostStareDelay: 5
+  ghostStareDelay: 3.5
   playSoundOnGhostStateChange: 1
   ghostSound: {fileID: 8300000, guid: 570b5f8634c1d7e4a8eaa47c479a72b2, type: 3}
   ghostSoundDelay: 2
@@ -133287,8 +133287,8 @@ MonoBehaviour:
         z: 0.69147927
       Rotation:
         value:
-          x: 0.4012534
-          y: -0.08818037
+          x: 0.40125334
+          y: -0.08818035
           z: 0.86627316
           w: -0.28423712
     - Position:
@@ -133305,10 +133305,10 @@ MonoBehaviour:
         z: 0.6121023
       Rotation:
         value:
-          x: -0.63249564
+          x: -0.6324955
           y: 0.70835257
-          z: -0.16013297
-          w: 0.26933873
+          z: -0.16013299
+          w: 0.2693388
     - Position:
         x: 1.2999992
         y: 1.654
@@ -133341,7 +133341,7 @@ MonoBehaviour:
         z: 0.55308706
       Rotation:
         value:
-          x: -0.002512703
+          x: -0.0025127109
           y: -0.34852165
           z: -0.116928846
           w: 0.92997533
@@ -133377,9 +133377,9 @@ MonoBehaviour:
         z: 0.39866146
       Rotation:
         value:
-          x: 0.57230955
-          y: -0.21997379
-          z: 0.7203764
+          x: 0.5723096
+          y: -0.21997377
+          z: 0.72037625
           w: -0.3242394
     - Position:
         x: 1.5059986
@@ -133468,9 +133468,9 @@ MonoBehaviour:
       Rotation:
         value:
           x: 0.68113273
-          y: -0.66493946
-          z: 0.19623278
-          w: -0.23538573
+          y: -0.6649395
+          z: 0.19623274
+          w: -0.23538569
     - Position:
         x: 1.2389984
         y: 2.388
