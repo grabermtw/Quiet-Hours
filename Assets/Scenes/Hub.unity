@@ -10614,6 +10614,8 @@ MonoBehaviour:
   playSoundOnGhostStateChange: 1
   ghostSound: {fileID: 8300000, guid: 570b5f8634c1d7e4a8eaa47c479a72b2, type: 3}
   ghostSoundDelay: 2
+  soundEffect: {fileID: 0}
+  soundEffectSpawnPoint: {fileID: 0}
   door: {fileID: 817063667}
   triggerType: 0
 --- !u!1 &72308440
@@ -73228,6 +73230,8 @@ MonoBehaviour:
   playSoundOnGhostStateChange: 0
   ghostSound: {fileID: 0}
   ghostSoundDelay: 2
+  soundEffect: {fileID: 8300000, guid: 32e9643ae9c501d46a9a68c5c42ef287, type: 3}
+  soundEffectSpawnPoint: {fileID: 1801869844}
 --- !u!4 &520274814
 Transform:
   m_ObjectHideFlags: 0
@@ -133287,8 +133291,8 @@ MonoBehaviour:
         z: 0.69147927
       Rotation:
         value:
-          x: 0.40125334
-          y: -0.08818035
+          x: 0.4012534
+          y: -0.08818037
           z: 0.86627316
           w: -0.28423712
     - Position:
@@ -133305,10 +133309,10 @@ MonoBehaviour:
         z: 0.6121023
       Rotation:
         value:
-          x: -0.6324955
+          x: -0.63249564
           y: 0.70835257
-          z: -0.16013299
-          w: 0.2693388
+          z: -0.16013297
+          w: 0.26933873
     - Position:
         x: 1.2999992
         y: 1.654
@@ -133468,9 +133472,9 @@ MonoBehaviour:
       Rotation:
         value:
           x: 0.68113273
-          y: -0.6649395
-          z: 0.19623274
-          w: -0.23538569
+          y: -0.66493946
+          z: 0.19623278
+          w: -0.23538573
     - Position:
         x: 1.2389984
         y: 2.388
@@ -175646,6 +175650,8 @@ MonoBehaviour:
   playSoundOnGhostStateChange: 0
   ghostSound: {fileID: 0}
   ghostSoundDelay: 2
+  soundEffect: {fileID: 8300000, guid: f171110eef307704eba43dd8ffa0b36f, type: 3}
+  soundEffectSpawnPoint: {fileID: 284604036}
 --- !u!4 &1283070642
 Transform:
   m_ObjectHideFlags: 0
@@ -239007,7 +239013,7 @@ AudioSource:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 1
+      value: 0.777
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -270017,6 +270023,8 @@ MonoBehaviour:
   playSoundOnGhostStateChange: 0
   ghostSound: {fileID: 0}
   ghostSoundDelay: 2
+  soundEffect: {fileID: 8300000, guid: da116b4a46ecf594395f7c15dc4db985, type: 3}
+  soundEffectSpawnPoint: {fileID: 616745459}
 --- !u!4 &1946977673
 Transform:
   m_ObjectHideFlags: 0
@@ -270465,6 +270473,8 @@ MonoBehaviour:
   playSoundOnGhostStateChange: 0
   ghostSound: {fileID: 0}
   ghostSoundDelay: 2
+  soundEffect: {fileID: 0}
+  soundEffectSpawnPoint: {fileID: 0}
 --- !u!4 &1951439034
 Transform:
   m_ObjectHideFlags: 0

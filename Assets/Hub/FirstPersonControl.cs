@@ -19,6 +19,7 @@ public class FirstPersonControl : MonoBehaviour
     private Rigidbody rb;
     private Transform fpCam;
     private HubInteractor currentInteract;
+    private Manager manager;
 
     void Awake()
     {
@@ -30,6 +31,7 @@ public class FirstPersonControl : MonoBehaviour
 
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+        manager = FindObjectOfType<Manager>();
     }
 
     void OnMove(InputValue value)
@@ -82,6 +84,11 @@ public class FirstPersonControl : MonoBehaviour
         {
             currentInteract.Interact();
         }
+    }
+
+    void OnExit()
+    {
+        manager.ExitGame();
     }
 
     public void SetInteract(HubInteractor interactable, string message)

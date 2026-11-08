@@ -51,24 +51,29 @@ public class Manager : MonoBehaviour
         {
             // right after the player passes 2235
             case 1:
+                Debug.Log($"stageTrigger: {stageTrigger.gameObject.name} - Triggered Stage 1: Ghost state change to Erratic after 15 seconds.");
                 ChangeGhostStateAfterDelay(GhostControl.GhostState.Erratic, 15f);
                 studyRoomStageTrigger.SetActive(true); // Activate the next stage trigger
                 studyRoomDoor.OpenDoor();
                 break;
             case 2:
+                Debug.Log($"stageTrigger: {stageTrigger.gameObject.name} - Triggered Stage 2: Player acquired the toilet. Displaying message and activating bathroom stage trigger.");
                 StartCoroutine(DisplayTextForDuration("Toilet acquired! Better put that where it belongs.", 5f));
                 bathroomStageTrigger.SetActive(true); // Activate the next stage trigger
                 break;
             case 3:
+                Debug.Log($"stageTrigger: {stageTrigger.gameObject.name} - Triggered Stage 3: Player installed the toilet. Displaying message and activating hot sauce stage trigger.");
                 StartCoroutine(DisplayTextForDuration("Toilet installed!", 5f));
                 missingToilet.SetActive(true);
                 StartCoroutine(ActivateGameObjectAfterDelay(hotSauceStageTrigger, 2f)); // Activate the next stage trigger
                 break;
             case 4:
+                Debug.Log($"stageTrigger: {stageTrigger.gameObject.name} - Triggered Stage 4: Player acquired the hot sauce. Displaying message and activating exit bathroom stage trigger.");
                 StartCoroutine(DisplayTextForDuration("Hot sauce?", 5f));
                 exitBathroomTrigger.SetActive(true); // Activate the next stage trigger
                 break;
             case 5:
+                Debug.Log($"stageTrigger: {stageTrigger.gameObject.name} - Triggered Stage 5: Player exited the bathroom. Changing ghost state to Waiting, teleporting ghost, and activating end of hall ghost waiting location.");
                 ghostControl.ChangeGhostState(GhostControl.GhostState.Waiting, requireVisible: false);
                 ghostControl.TeleportGhost(endOfHallGhostWaitingLocation.transform.position);
                 endOfHallGhostWaitingLocation.SetActive(true);

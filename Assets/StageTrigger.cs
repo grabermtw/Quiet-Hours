@@ -16,6 +16,8 @@ public class StageTrigger : MonoBehaviour
     
     public AudioClip ghostSound; // used by the manager
     public float ghostSoundDelay = 2f; // used by the manager
+    public AudioClip soundEffect;
+    public Transform soundEffectSpawnPoint;
     
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -36,6 +38,10 @@ public class StageTrigger : MonoBehaviour
         if (triggerGhostStateChange)
         {
             ghostControl.ChangeGhostState(ghostStateToTrigger, ghostStareDelay, playSoundOnGhostStateChange);
+        }
+        if (soundEffect != null && soundEffectSpawnPoint != null)
+        {
+            AudioSource.PlayClipAtPoint(soundEffect, soundEffectSpawnPoint.position);
         }
         manager.AdvanceStage(this);
     }
