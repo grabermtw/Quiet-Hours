@@ -96,7 +96,7 @@ public class GhostControl : MonoBehaviour
     }
 
     // requiredTime defaults to 0 (instant). requireVisible defaults to true (must be looked at).
-    public void ChangeGhostState(GhostState newState, float requiredTime = 0f, bool playSound = false, bool requireVisible = true)
+    public void ChangeGhostState(GhostState newState, float requiredTime = 0f, bool playSound = false, bool requireVisible = true, GameObject gameObjectToDeactivate = null)
     {
         // Cancel any pending state changes if a new one is requested
         if (pendingStateChangeCoroutine != null)
@@ -104,18 +104,21 @@ public class GhostControl : MonoBehaviour
             StopCoroutine(pendingStateChangeCoroutine);
             pendingStateChangeCoroutine = null;
         }
-
         if (requiredTime > 0f)
         {
-            pendingStateChangeCoroutine = StartCoroutine(WaitUntilObservationCondition(newState, requiredTime, playSound, requireVisible));
+            pendingStateChangeCoroutine = StartCoroutine(WaitUntilObservationCondition(newState, requiredTime, playSound, requireVisible, gameObjectToDeactivate));
         }
         else
         {
+            if (gameObjectToDeactivate != null)
+            {
+                gameObjectToDeactivate.SetActive(false);
+            }
             SetNewState(newState);
         }
     }
 
-    private IEnumerator WaitUntilObservationCondition(GhostState newState, float requiredTime, bool playSound, bool requireVisible)
+    private IEnumerator WaitUntilObservationCondition(GhostState newState, float requiredTime, bool playSound, bool requireVisible, GameObject gameObjectToDeactivate = null)
     {
         float timeConditionMet = 0f;
 
@@ -136,12 +139,14 @@ public class GhostControl : MonoBehaviour
         }
 
         string visibilityText = requireVisible ? "observation" : "NOT being observed";
-        Debug.Log($"Changing ghost state to {newState} after {requiredTime} seconds of {visibilityText}.");
         
         SetNewState(newState); // Replace currentState = newState with this helper
-        
-        pendingStateChangeCoroutine = null;
         if (playSound) PlayScareSound();
+        if (gameObjectToDeactivate != null)
+        {
+            gameObjectToDeactivate.SetActive(false);
+        }
+        pendingStateChangeCoroutine = null;
     }
 
     // Helper method to safely assign states and initialize the Erratic mode

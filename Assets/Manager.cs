@@ -16,6 +16,7 @@ public class Manager : MonoBehaviour
     public Door studyRoomDoor;
     public AudioSource ghostAudioSource;
     public bool debugMode = false;
+    public GameObject finalHallLights;
     private GhostControl ghostControl;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -71,7 +72,7 @@ public class Manager : MonoBehaviour
                 ghostControl.ChangeGhostState(GhostControl.GhostState.Waiting, requireVisible: false);
                 ghostControl.TeleportGhost(endOfHallGhostWaitingLocation.transform.position);
                 endOfHallGhostWaitingLocation.SetActive(true);
-                ChangeGhostStateAfterDelay(GhostControl.GhostState.Chase, 5f, 5f, true, true);
+                ChangeGhostStateAfterDelay(GhostControl.GhostState.Chase, 5f, 5f, true, true, finalHallLights);
                 ghostControl.TriggerCutsceneOnCatch(true);
                 break;
             default:
@@ -82,18 +83,16 @@ public class Manager : MonoBehaviour
     private IEnumerator PlayGhostSound(AudioClip ghostSound, float ghostSoundDelay)
     {
         yield return new WaitForSeconds(ghostSoundDelay);
-        Debug.Log("Playing ghost sound: " + ghostSound.name);
         if (ghostAudioSource != null && ghostSound != null)
         {
-            Debug.Log("Really playing ghost sound: " + ghostSound.name);
             ghostAudioSource.PlayOneShot(ghostSound);
         }
         yield return null;
     }
 
-    private void ChangeGhostStateAfterDelay(GhostControl.GhostState newState, float delay, float requiredTime = 0f, bool waitForPendingGhostStateChange = true, bool requireVisible = false)
+    private void ChangeGhostStateAfterDelay(GhostControl.GhostState newState, float delay, float requiredTime = 0f, bool waitForPendingGhostStateChange = true, bool requireVisible = false, GameObject gameObjectToDeactivate = null)
     {
-        StartCoroutine(ChangeGhostStateCoroutine(newState, delay, requiredTime, waitForPendingGhostStateChange, requireVisible));
+        StartCoroutine(ChangeGhostStateCoroutine(newState, delay, requiredTime, waitForPendingGhostStateChange, requireVisible, gameObjectToDeactivate));
     }
 
     private System.Collections.IEnumerator ActivateGameObjectAfterDelay(GameObject obj, float delay)
@@ -102,7 +101,7 @@ public class Manager : MonoBehaviour
         obj.SetActive(true);
     }
 
-    private System.Collections.IEnumerator ChangeGhostStateCoroutine(GhostControl.GhostState newState, float delay, float requiredTime,  bool waitForPendingGhostStateChange = true, bool requireVisible = false)
+    private System.Collections.IEnumerator ChangeGhostStateCoroutine(GhostControl.GhostState newState, float delay, float requiredTime,  bool waitForPendingGhostStateChange = true, bool requireVisible = false, GameObject gameObjectToDeactivate = null)
     {
         yield return new WaitForSeconds(delay);
         if (waitForPendingGhostStateChange)
@@ -115,7 +114,7 @@ public class Manager : MonoBehaviour
         }
         if (ghostControl != null)
         {
-            ghostControl.ChangeGhostState(newState, requiredTime, requireVisible);
+            ghostControl.ChangeGhostState(newState, requiredTime, true, requireVisible, gameObjectToDeactivate);
         }
     }
 
@@ -125,5 +124,16 @@ public class Manager : MonoBehaviour
         playerText.gameObject.SetActive(true);
         yield return new WaitForSeconds(duration);
         playerText.gameObject.SetActive(false);
+    }
+
+    public void ExitGame()
+    {
+    #if UNITY_EDITOR
+        // Stops Play mode in the Unity Editor
+        UnityEditor.EditorApplication.isPlaying = false;
+    #else
+        // Quits the built application
+        Application.Quit();
+    #endif
     }
 }
