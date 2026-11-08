@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 using TMPro;
 
 public class Manager : MonoBehaviour
@@ -13,6 +14,7 @@ public class Manager : MonoBehaviour
     public TextMeshProUGUI playerText;
     public GameObject endOfHallGhostWaitingLocation;
     public Door studyRoomDoor;
+    public AudioSource ghostAudioSource;
     public bool debugMode = false;
     private GhostControl ghostControl;
 
@@ -42,6 +44,7 @@ public class Manager : MonoBehaviour
     public void AdvanceStage(StageTrigger stageTrigger)
     {
         currentStage++;
+        StartCoroutine(PlayGhostSound(stageTrigger.ghostSound, stageTrigger.ghostSoundDelay));
         stageTrigger.gameObject.SetActive(false); // Disable the trigger after advancing the stage
         switch (currentStage)
         {
@@ -74,6 +77,18 @@ public class Manager : MonoBehaviour
             default:
                 break;
         }
+    }
+
+    private IEnumerator PlayGhostSound(AudioClip ghostSound, float ghostSoundDelay)
+    {
+        yield return new WaitForSeconds(ghostSoundDelay);
+        Debug.Log("Playing ghost sound: " + ghostSound.name);
+        if (ghostAudioSource != null && ghostSound != null)
+        {
+            Debug.Log("Really playing ghost sound: " + ghostSound.name);
+            ghostAudioSource.PlayOneShot(ghostSound);
+        }
+        yield return null;
     }
 
     private void ChangeGhostStateAfterDelay(GhostControl.GhostState newState, float delay, float requiredTime = 0f, bool waitForPendingGhostStateChange = true, bool requireVisible = false)

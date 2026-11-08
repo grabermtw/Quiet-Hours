@@ -32,7 +32,7 @@ public class DoorTrigger : StageTrigger
             if (triggerType == DoorTriggerType.Open)
                 door.OpenDoor();
             else
-                door.CloseDoor();            
+                door.CloseDoor();
         }
     }
 }

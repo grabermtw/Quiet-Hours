@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 
 public class StageTrigger : MonoBehaviour
 {
@@ -7,9 +8,15 @@ public class StageTrigger : MonoBehaviour
     public bool triggerGhostStateChange = false;
 
     public GhostControl.GhostState ghostStateToTrigger = GhostControl.GhostState.Chase;
+    public float ghostStareDelay = 2f;
+    public bool playSoundOnGhostStateChange = true;
 
     private GhostControl ghostControl;
     private Manager manager;
+    
+    public AudioClip ghostSound; // used by the manager
+    public float ghostSoundDelay = 2f; // used by the manager
+    
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     protected virtual void Start()
@@ -28,7 +35,7 @@ public class StageTrigger : MonoBehaviour
     {
         if (triggerGhostStateChange)
         {
-            ghostControl.ChangeGhostState(ghostStateToTrigger, 1f);
+            ghostControl.ChangeGhostState(ghostStateToTrigger, ghostStareDelay, playSoundOnGhostStateChange);
         }
         manager.AdvanceStage(this);
     }

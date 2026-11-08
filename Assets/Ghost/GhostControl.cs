@@ -46,6 +46,7 @@ public class GhostControl : MonoBehaviour
     public float erraticCatchRadius = 3f;
     public float erraticCatchTime = 1.5f; // Must stay near player this long to trigger flee
     public float erraticFleeTime = 5f; // How long it runs away before stalking again
+    
 
     private Animator anim;
     private NavMeshAgent nav;
@@ -60,6 +61,7 @@ public class GhostControl : MonoBehaviour
     public AudioClip[] scareSounds;
     public float randomSoundMinInterval = 15f;
     public float randomSoundMaxInterval = 40f;
+    public AudioSource audioSource; // For playing scare sounds and stuff
 
     private Coroutine pendingStateChangeCoroutine;
     private ErraticPhase currentErraticPhase = ErraticPhase.Stalking;
@@ -500,7 +502,7 @@ public class GhostControl : MonoBehaviour
     {
         if (scareSounds != null && scareSounds.Length > 0)
         {
-            AudioSource.PlayClipAtPoint(scareSounds[Random.Range(0, scareSounds.Length)], transform.position);
+            audioSource.PlayOneShot(scareSounds[Random.Range(0, scareSounds.Length)]);
         }
     }
 
