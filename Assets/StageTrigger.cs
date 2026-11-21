@@ -35,14 +35,17 @@ public class StageTrigger : MonoBehaviour
 
     protected virtual void OnTriggerEnter(Collider other)
     {
-        if (triggerGhostStateChange)
+        if (other.gameObject.CompareTag("Player"))
         {
-            ghostControl.ChangeGhostState(ghostStateToTrigger, ghostStareDelay, playSoundOnGhostStateChange);
+            if (triggerGhostStateChange)
+            {
+                ghostControl.ChangeGhostState(ghostStateToTrigger, ghostStareDelay, playSoundOnGhostStateChange);
+            }
+            if (soundEffect != null && soundEffectSpawnPoint != null)
+            {
+                AudioSource.PlayClipAtPoint(soundEffect, soundEffectSpawnPoint.position);
+            }
+            manager.AdvanceStage(this);
         }
-        if (soundEffect != null && soundEffectSpawnPoint != null)
-        {
-            AudioSource.PlayClipAtPoint(soundEffect, soundEffectSpawnPoint.position);
-        }
-        manager.AdvanceStage(this);
     }
 }

@@ -17,11 +17,16 @@ public class Manager : MonoBehaviour
     public AudioSource ghostAudioSource;
     public bool debugMode = false;
     public GameObject finalHallLights;
+    public AudioClip ambientMusic;
+    public AudioSource musicSource;
     private GhostControl ghostControl;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        musicSource.clip = ambientMusic;
+        musicSource.loop = true;
+        musicSource.Play();
         ghostControl = FindObjectOfType<GhostControl>();
         studyRoomStageTrigger.SetActive(false);
         bathroomStageTrigger.SetActive(false);
@@ -74,6 +79,7 @@ public class Manager : MonoBehaviour
                 break;
             case 5:
                 Debug.Log($"stageTrigger: {stageTrigger.gameObject.name} - Triggered Stage 5: Player exited the bathroom. Changing ghost state to Waiting, teleporting ghost, and activating end of hall ghost waiting location.");
+                musicSource.Stop();
                 ghostControl.ChangeGhostState(GhostControl.GhostState.Waiting, requireVisible: false);
                 ghostControl.TeleportGhost(endOfHallGhostWaitingLocation.transform.position);
                 endOfHallGhostWaitingLocation.SetActive(true);

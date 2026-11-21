@@ -130713,6 +130713,8 @@ MonoBehaviour:
   ghostAudioSource: {fileID: 1588565047}
   debugMode: 0
   finalHallLights: {fileID: 1127727996}
+  ambientMusic: {fileID: 8300000, guid: 7e290354322859a49a803089f07a15d5, type: 3}
+  musicSource: {fileID: 614780124}
 --- !u!4 &959348177
 Transform:
   m_ObjectHideFlags: 0
@@ -133474,7 +133476,7 @@ MonoBehaviour:
         z: 0.55308706
       Rotation:
         value:
-          x: -0.0025127109
+          x: -0.002512703
           y: -0.34852165
           z: -0.116928846
           w: 0.92997533
@@ -133510,9 +133512,9 @@ MonoBehaviour:
         z: 0.39866146
       Rotation:
         value:
-          x: 0.5723096
-          y: -0.21997377
-          z: 0.72037625
+          x: 0.57230955
+          y: -0.21997379
+          z: 0.7203764
           w: -0.3242394
     - Position:
         x: 1.5059986
