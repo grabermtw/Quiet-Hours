@@ -18,6 +18,7 @@ public class Manager : MonoBehaviour
     public bool debugMode = false;
     public GameObject finalHallLights;
     public AudioClip ambientMusic;
+    public AudioClip endOfHallMusic;
     public AudioSource musicSource;
     private GhostControl ghostControl;
 
@@ -80,6 +81,9 @@ public class Manager : MonoBehaviour
             case 5:
                 Debug.Log($"stageTrigger: {stageTrigger.gameObject.name} - Triggered Stage 5: Player exited the bathroom. Changing ghost state to Waiting, teleporting ghost, and activating end of hall ghost waiting location.");
                 musicSource.Stop();
+                musicSource.clip = endOfHallMusic;
+                musicSource.loop = true;
+                musicSource.Play();
                 ghostControl.ChangeGhostState(GhostControl.GhostState.Waiting, requireVisible: false);
                 ghostControl.TeleportGhost(endOfHallGhostWaitingLocation.transform.position);
                 endOfHallGhostWaitingLocation.SetActive(true);

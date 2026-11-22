@@ -72,7 +72,7 @@ public class CutsceneTrigger : MonoBehaviour
         cutsceneGhost.transform.rotation = Quaternion.LookRotation(-cutsceneRig.forward);
         realWorld.transform.rotation = cutsceneGhost.transform.rotation * Quaternion.Euler(0, -90, 0); // Align the real world with the cutscene ghost
 
-        // 6. Boost camera priority and play the Timeline
+        // 7. Boost camera priority and play the Timeline
         cutsceneCam.Priority = 99;
         cutsceneDirector.Play();
     }

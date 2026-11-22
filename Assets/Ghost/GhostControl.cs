@@ -62,6 +62,7 @@ public class GhostControl : MonoBehaviour
     public float randomSoundMinInterval = 15f;
     public float randomSoundMaxInterval = 40f;
     public AudioSource audioSource; // For playing scare sounds and stuff
+    public AudioClip endChaseMusic;
 
     private Coroutine pendingStateChangeCoroutine;
     private ErraticPhase currentErraticPhase = ErraticPhase.Stalking;
@@ -70,12 +71,14 @@ public class GhostControl : MonoBehaviour
     private float nextErraticPhaseTime = 0f;
     private float randomSoundTimer = 0f;
     private float nextRandomSoundTime = 0f;
+    private AudioSource musicSource;
     
     private void OnEnable()
     {
         anim = GetComponent<Animator>();
         nav = GetComponent<NavMeshAgent>();
-        
+        musicSource = FindObjectOfType<Manager>().musicSource;
+
         if (playerCamera == null) playerCamera = Camera.main;
 
         timer = roamingTimerMax;
@@ -113,6 +116,11 @@ public class GhostControl : MonoBehaviour
             if (gameObjectToDeactivate != null)
             {
                 gameObjectToDeactivate.SetActive(false);
+                // this is messy and unintuitive to put this here, but this is a game jam about speed so maybe clean this later
+                musicSource.Stop();
+                musicSource.clip = endChaseMusic;
+                musicSource.loop = true;
+                musicSource.Play();
             }
             SetNewState(newState);
         }
@@ -145,6 +153,11 @@ public class GhostControl : MonoBehaviour
         if (gameObjectToDeactivate != null)
         {
             gameObjectToDeactivate.SetActive(false);
+            // this is messy and unintuitive to put this here, but this is a game jam about speed so maybe clean this later
+            musicSource.Stop();
+            musicSource.clip = endChaseMusic;
+            musicSource.loop = true;
+            musicSource.Play();
         }
         pendingStateChangeCoroutine = null;
     }
@@ -201,6 +214,7 @@ public class GhostControl : MonoBehaviour
                                 CutsceneTrigger cutscene = FindFirstObjectByType<CutsceneTrigger>();
                                 if (cutscene != null)
                                 {
+                                    musicSource.Stop();
                                     cutscene.ExecuteTimelineCutscene();
                                 }
                                 else
