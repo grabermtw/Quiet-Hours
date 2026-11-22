@@ -11,8 +11,7 @@ Material:
   m_Shader: {fileID: 4800000, guid: c8d12adcee749c344b8117cf7c7eb912, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords:
-  - UNDERLAY_ON
+  m_ValidKeywords: []
   m_InvalidKeywords: []
   m_LightmapFlags: 1
   m_EnableInstancingVariants: 0
@@ -63,7 +62,7 @@ Material:
     - _UnderlayDilate: -0.02
     - _UnderlayOffsetX: 0
     - _UnderlayOffsetY: 0
-    - _UnderlaySoftness: 1
+    - _UnderlaySoftness: 0
     - _VertexOffsetX: 0
     - _VertexOffsetY: 0
     - _WeightBold: 0.75
@@ -73,7 +72,7 @@ Material:
     - _FaceColor: {r: 1, g: 1, b: 1, a: 1}
     - _MaskEdgeColor: {r: 1, g: 1, b: 1, a: 1}
     - _OutlineColor: {r: 0, g: 0, b: 0, a: 1}
-    - _UnderlayColor: {r: 0.08528323, g: 0.8113208, b: 0.010715515, a: 0.654902}
+    - _UnderlayColor: {r: 1, g: 1, b: 1, a: 0.654902}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &11400000

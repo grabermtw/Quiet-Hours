@@ -37,6 +37,7 @@ public class GhostControl : MonoBehaviour
     [Header("Stalking Settings")]
     public float stalkRadius = 20f;
     public float teleportCooldown = 2f;
+    public float teleportTimeLimit = 15f; // if the ghost ends up somewhere that the player never looks, don't want it to be stuck there
     private bool wasSeen = false;
     private float teleportTimer = 0f;
 
@@ -274,7 +275,7 @@ public class GhostControl : MonoBehaviour
         {
             wasSeen = true; 
         }
-        else if (wasSeen && teleportTimer >= teleportCooldown)
+        else if ((wasSeen && teleportTimer >= teleportCooldown) || teleportTimer > teleportTimeLimit)
         {
             // The player looked away. Teleport!
             TeleportToNewStalkingPosition();

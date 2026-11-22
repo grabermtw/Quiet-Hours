@@ -21,6 +21,7 @@ public class Manager : MonoBehaviour
     public AudioClip endOfHallMusic;
     public AudioSource musicSource;
     private GhostControl ghostControl;
+    private Coroutine currentDisplayingTextCoroutine;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -64,18 +65,30 @@ public class Manager : MonoBehaviour
                 break;
             case 2:
                 Debug.Log($"stageTrigger: {stageTrigger.gameObject.name} - Triggered Stage 2: Player acquired the toilet. Displaying message and activating bathroom stage trigger.");
-                StartCoroutine(DisplayTextForDuration("Toilet acquired! Better put that where it belongs.", 5f));
+                if (currentDisplayingTextCoroutine != null)
+                {
+                    StopCoroutine(currentDisplayingTextCoroutine);
+                }
+                currentDisplayingTextCoroutine = StartCoroutine(DisplayTextForDuration("Toilet acquired! Better put that where it belongs.", 5f));
                 bathroomStageTrigger.SetActive(true); // Activate the next stage trigger
                 break;
             case 3:
                 Debug.Log($"stageTrigger: {stageTrigger.gameObject.name} - Triggered Stage 3: Player installed the toilet. Displaying message and activating hot sauce stage trigger.");
-                StartCoroutine(DisplayTextForDuration("Toilet installed!", 5f));
+                if (currentDisplayingTextCoroutine != null)
+                {
+                    StopCoroutine(currentDisplayingTextCoroutine);
+                }
+                currentDisplayingTextCoroutine = StartCoroutine(DisplayTextForDuration("Toilet installed!", 5f));
                 missingToilet.SetActive(true);
                 StartCoroutine(ActivateGameObjectAfterDelay(hotSauceStageTrigger, 2f)); // Activate the next stage trigger
                 break;
             case 4:
                 Debug.Log($"stageTrigger: {stageTrigger.gameObject.name} - Triggered Stage 4: Player acquired the hot sauce. Displaying message and activating exit bathroom stage trigger.");
-                StartCoroutine(DisplayTextForDuration("Hot sauce?", 5f));
+                if (currentDisplayingTextCoroutine != null)
+                {
+                    StopCoroutine(currentDisplayingTextCoroutine);
+                }
+                currentDisplayingTextCoroutine = StartCoroutine(DisplayTextForDuration("Hot sauce?", 5f));
                 exitBathroomTrigger.SetActive(true); // Activate the next stage trigger
                 break;
             case 5:
