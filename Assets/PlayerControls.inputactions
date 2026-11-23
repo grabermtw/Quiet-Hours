@@ -176,6 +176,17 @@
                 },
                 {
                     "name": "",
+                    "id": "b395f659-97bd-4842-89be-1badb0bba2cd",
+                    "path": "<Gamepad>/buttonSouth",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Action",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "099f07da-f010-48dd-a86a-b598ce62886c",
                     "path": "<Gamepad>/select",
                     "interactions": "",
