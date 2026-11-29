@@ -169,7 +169,8 @@ public class GhostControl : MonoBehaviour
         currentState = newState;
         if (currentState == GhostState.Erratic)
         {
-            SwitchErraticPhase(ErraticPhase.Stalking);
+            PlayScareSound();
+            SwitchErraticPhase(ErraticPhase.Fleeing);
             randomSoundTimer = 0f;
             nextRandomSoundTime = Random.Range(randomSoundMinInterval, randomSoundMaxInterval);
         }
@@ -268,6 +269,23 @@ public class GhostControl : MonoBehaviour
         lookPos.y = transform.position.y; 
         transform.LookAt(lookPos);
 
+        /* Commenting this out for now, I think it's more menacing when it isn't constantly on the run
+        // If the player walks right up to the ghost while it's stalking, scream and flee
+        if (player != null && Vector3.Distance(transform.position, player.position) <= erraticCatchRadius)
+        {
+            PlayScareSound();
+            if (currentState == GhostState.Erratic)
+            {
+                SwitchErraticPhase(ErraticPhase.Fleeing);
+            }
+            else
+            {
+                SetNewState(GhostState.Flee);
+            }
+            return;
+        }
+        */
+
         teleportTimer += Time.deltaTime;
         bool isVisible = IsVisibleToCamera();
 
@@ -288,32 +306,48 @@ public class GhostControl : MonoBehaviour
     {
         if (playerCamera == null) return false;
 
-        Vector3 checkPoint = transform.position + Vector3.up * 1f;
-        Vector3 viewPos = playerCamera.WorldToViewportPoint(checkPoint);
-
-        if (viewPos.z > 0 && viewPos.x > -0.1f && viewPos.x < 1.1f && viewPos.y > -0.1f && viewPos.y < 1.1f)
+        // If the player is literally bumping into the ghost, consider it visible
+        if (Vector3.Distance(playerCamera.transform.position, transform.position) < 2.0f)
         {
-            float distance = Vector3.Distance(playerCamera.transform.position, checkPoint);
-            Vector3 dirToGhost = checkPoint - playerCamera.transform.position;
-            
-            // Added QueryTriggerInteraction.Ignore to pass through invisible triggers
-            RaycastHit[] hits = Physics.RaycastAll(playerCamera.transform.position, dirToGhost.normalized, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            
-            foreach (RaycastHit hit in hits)
-            {
-                // Grouped the checks to account for child objects on the player/camera
-                bool isPlayer = hit.transform == player || hit.transform.IsChildOf(player);
-                bool isGhost = hit.transform == transform || hit.transform.IsChildOf(transform);
-                bool isCamera = hit.transform == playerCamera.transform || hit.transform.IsChildOf(playerCamera.transform);
-                bool isGlass = hit.collider.CompareTag("Glass");
-
-                if (!isPlayer && !isGhost && !isCamera && !isGlass)
-                {
-                    return false; 
-                }
-            }
-            return true; 
+            return true;
         }
+
+        // Check both chest (1.0m) and head/eyes (1.6m) so close-up angles still register
+        Vector3[] checkPoints = new Vector3[]
+        {
+            transform.position + Vector3.up * 1.0f,
+            transform.position + Vector3.up * 1.6f
+        };
+
+        foreach (Vector3 checkPoint in checkPoints)
+        {
+            Vector3 viewPos = playerCamera.WorldToViewportPoint(checkPoint);
+            if (viewPos.z > 0 && viewPos.x > -0.1f && viewPos.x < 1.1f && viewPos.y > -0.1f && viewPos.y < 1.1f)
+            {
+                float distance = Vector3.Distance(playerCamera.transform.position, checkPoint);
+                Vector3 dirToGhost = checkPoint - playerCamera.transform.position;
+
+                RaycastHit[] hits = Physics.RaycastAll(playerCamera.transform.position, dirToGhost.normalized, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                bool blocked = false;
+
+                foreach (RaycastHit hit in hits)
+                {
+                    bool isPlayer = hit.transform == player || hit.transform.IsChildOf(player);
+                    bool isGhost = hit.transform == transform || hit.transform.IsChildOf(transform);
+                    bool isCamera = hit.transform == playerCamera.transform || hit.transform.IsChildOf(playerCamera.transform);
+                    bool isGlass = hit.collider.CompareTag("Glass");
+
+                    if (!isPlayer && !isGhost && !isCamera && !isGlass)
+                    {
+                        blocked = true;
+                        break;
+                    }
+                }
+
+                if (!blocked) return true;
+            }
+        }
+
         return false;
     }
 
